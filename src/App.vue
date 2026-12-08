@@ -6,6 +6,7 @@ import { RouterView, useRoute, useRouter } from 'vue-router'
 import ClientOnly from '@/components/ClientOnly.vue'
 import { authAPI } from '@/lib/auth'
 import { replaceWithDashboardIfOnGuestAuthPath } from '@/router'
+import { isOpenWhenSignedOut } from '@/router/access'
 import { useShowInstallNavLink } from '@/lib/pwa'
 import { useAccountStore } from '@/stores/account'
 import { useSessionStore } from '@/stores/session'
@@ -23,8 +24,7 @@ const isLoginPage = computed(() => route.path === '/login')
 const isRegisterPage = computed(() => route.path === '/register')
 const showGuestNav = computed(
   () =>
-    !isAuthenticated.value &&
-    (route.meta.access === 'public' || route.meta.access === 'guest')
+    !isAuthenticated.value && isOpenWhenSignedOut(route.meta.access)
 )
 const showAdminNav = computed(
   () => rolesLoaded.value && canAccessAdmin.value

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
 import { profileAPI } from '@/lib/profile'
+import { ADMIN_ROLE, SUPER_ADMIN_ROLE } from '@/router/access'
 
 export interface AuthUserSnapshot { id: string; email: string | null }
 
@@ -42,8 +43,8 @@ export const useSessionStore = defineStore('session', () => {
     }
     rolesLoaded.value = false
     const roleNames = await profileAPI.getCurrentRoleNames()
-    isAdmin.value = roleNames.includes('admin')
-    isSuperAdmin.value = roleNames.includes('super_admin')
+    isAdmin.value = roleNames.includes(ADMIN_ROLE)
+    isSuperAdmin.value = roleNames.includes(SUPER_ADMIN_ROLE)
     rolesLoaded.value = true
   }
 

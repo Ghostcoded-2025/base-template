@@ -23,8 +23,14 @@ export type AccessDecision =
   | { kind: 'allow' }
   | { kind: 'redirect'; to: '/login' | '/dashboard'; replace?: boolean }
 
-const ADMIN_ROLE = 'admin'
-const SUPER_ADMIN_ROLE = 'super_admin'
+/** Role names as stored in the `roles` catalog. Super admin implies Admin. */
+export const ADMIN_ROLE = 'admin'
+export const SUPER_ADMIN_ROLE = 'super_admin'
+
+/** Whether a signed-out visitor may open a route at this Access level. */
+export function isOpenWhenSignedOut(level: unknown): boolean {
+  return level === 'public' || level === 'guest'
+}
 
 const allow: AccessDecision = { kind: 'allow' }
 
@@ -57,10 +63,11 @@ export async function decideAccess(
  * `meta.access` is typed loosely because `vite.config.ts` sees vue-router's
  * un-augmented `RouteMeta`.
  */
-export function isPrerendered(route: {
+export interface PrerenderCandidate {
   path: string
   meta?: { access?: unknown }
-}): boolean {
-  const access = route.meta?.access
-  return (access === 'public' || access === 'guest') && !route.path.includes(':')
+}
+
+export function isPrerendered(route: PrerenderCandidate): boolean {
+  return isOpenWhenSignedOut(route.meta?.access) && !route.path.includes(':')
 }

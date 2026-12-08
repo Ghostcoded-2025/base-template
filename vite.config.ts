@@ -3,7 +3,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type PluginOption } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
-import { isPrerendered } from './src/router/access'
+import { isPrerendered, type PrerenderCandidate } from './src/router/access'
 
 // https://vite.dev/config/
 export default defineConfig(async ({ command }) => {
@@ -35,7 +35,7 @@ export default defineConfig(async ({ command }) => {
       // SSG public paths are derived from each route's Access level (ADR-0007).
       includedRoutes(
         paths: string[],
-        routes: readonly Parameters<typeof isPrerendered>[0][],
+        routes: readonly PrerenderCandidate[],
       ) {
         const prerendered = new Set(
           routes.filter((route) => isPrerendered(route)).map((route) => route.path),

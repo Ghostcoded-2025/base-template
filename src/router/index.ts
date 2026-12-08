@@ -56,6 +56,8 @@ export const routes: AppRouteRecord[] = [
     component: () => import('../views/AdminDashboardView.vue'),
     meta: { access: 'admin' },
   },
+  // Redirect-only records resolve before the guard runs; their `access` only
+  // keeps them out of the SSG public paths.
   {
     path: '/admin/admin-management',
     redirect: '/admin/management',
@@ -66,6 +68,12 @@ export const routes: AppRouteRecord[] = [
     name: 'admin-management',
     component: () => import('../views/AdminManagementView.vue'),
     meta: { access: 'super-admin' },
+  },
+  // Without a catch-all, an unknown URL matches nothing and has no Access level.
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/dashboard',
+    meta: { access: 'signed-in' },
   },
 ]
 
