@@ -38,20 +38,28 @@ _Avoid_: Auth state, user store
 The Pinia store (`useAccountStore`) holding the current **Profile** row.
 _Avoid_: Profile store
 
+**Session lifecycle**:
+The one place that reacts to sign-in, sign-out, and session refresh by filling or clearing the **Session store** and **Account store**.
+_Avoid_: Auth sync, auth listener
+
 **Route guard**:
-The global `beforeEach` in `src/router/index.ts` that sends visitors to `/login`, `/dashboard`, or `/admin` based on the session.
+The global `beforeEach` in `src/router/index.ts` that sends visitors to `/login` or `/dashboard` when the route's **Access level** does not match the session.
 _Avoid_: Middleware, auth wrapper
 
+**Access level**:
+What a route requires of the visitor: **public**, **guest**, **signed-in**, **admin**, or **super-admin**. Every route declares exactly one.
+_Avoid_: Route permission, auth requirement
+
 **Public path**:
-A route reachable without login and kept reachable when signed in (`publicPaths`, such as `/` and `/install-app`).
+A route at the **public** **Access level**: reachable without login, and still reachable when signed in (such as `/` and `/install-app`).
 _Avoid_: Open route, marketing route
 
 **Guest auth path**:
-A route that signed-in users are redirected away from (`/login`, `/register`).
+A route at the **guest** **Access level**: reachable without login, but signed-in users are sent to `/dashboard` (such as `/login` and `/register`).
 _Avoid_: Auth-only route
 
 **SSG public path**:
-A **Public path** pre-rendered to static HTML at build time (`SSG_PUBLIC_PATHS`).
+A **Public path** or **Guest auth path** with no dynamic segment, pre-rendered to static HTML at build time.
 _Avoid_: Static route, prerendered page
 
 **Installed PWA**:
