@@ -14,10 +14,11 @@
     "type-check": "vue-tsc --build",
     "lint": "eslint . --fix --max-warnings 0",
     "lint:check": "eslint . --max-warnings 0",
-    "verify": "npm run lint:check && npm run build",
+    "verify": "npm run lint:check && npm run test && npm run build",
     "db:types": "npx supabase gen types typescript --linked --schema public > src/types/supabase.ts",
     "db:types:local": "npx supabase gen types typescript --local --schema public > src/types/supabase.ts",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^7.2.0",
@@ -49,6 +50,7 @@
     "vite": "^6.3.6",
     "vite-plugin-vue-devtools": "^8.0.2",
     "vite-ssg": "^28.3.0",
+    "vitest": "^3.2.7",
     "vue-tsc": "^3.0.4"
   }
 }

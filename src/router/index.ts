@@ -1,127 +1,95 @@
 import {
+  type RouteMeta,
   type Router,
   type RouteRecordRaw,
 } from 'vue-router'
 
 import LoginView from '../views/LoginView.vue'
 import RegisterView from '../views/RegisterView.vue'
+import { decideAccess, type ViewerSource } from './access'
 import { profileAPI } from '@/lib/profile'
 import { authAPI } from '@/lib/auth'
 
-/** Public routes — no auth required; landing stays reachable when signed in. */
-const publicPaths = new Set(['/', '/install-app'])
-
-/** Logged-in users are sent to the dashboard instead of these auth paths. */
-const guestAuthPathsRedirectWhenAuthenticated = new Set([
-  '/login',
-  '/register',
-])
-
-export const publicNavPaths = new Set<string>([
-  ...publicPaths,
-  ...guestAuthPathsRedirectWhenAuthenticated,
-])
+/** A route record that must declare its Access level in `meta.access`. */
+type AppRouteRecord = RouteRecordRaw & { meta: RouteMeta }
 
 export function replaceWithDashboardIfOnGuestAuthPath(r: Router): void {
-  if (guestAuthPathsRedirectWhenAuthenticated.has(r.currentRoute.value.path)) {
+  if (r.currentRoute.value.meta.access === 'guest') {
     void r.replace({ path: '/dashboard' })
   }
 }
 
-export const routes: RouteRecordRaw[] = [
+export const routes: AppRouteRecord[] = [
   {
     path: '/',
     name: 'home',
     component: () => import('../views/LandingView.vue'),
+    meta: { access: 'public' },
   },
   {
     path: '/login',
     name: 'login',
     component: LoginView,
+    meta: { access: 'guest' },
   },
   {
     path: '/register',
     name: 'register',
     component: RegisterView,
+    meta: { access: 'guest' },
   },
   {
     path: '/install-app',
     name: 'install-app',
     component: () => import('../views/InstallAppView.vue'),
+    meta: { access: 'public' },
   },
   {
     path: '/dashboard',
     name: 'dashboard',
     component: () => import('../views/DashboardView.vue'),
+    meta: { access: 'signed-in' },
   },
   {
     path: '/admin',
     name: 'admin',
     component: () => import('../views/AdminDashboardView.vue'),
-    meta: { requiresAdmin: true },
+    meta: { access: 'admin' },
   },
   {
     path: '/admin/admin-management',
     redirect: '/admin/management',
+    meta: { access: 'super-admin' },
   },
   {
     path: '/admin/management',
     name: 'admin-management',
     component: () => import('../views/AdminManagementView.vue'),
-    meta: { requiresSuperAdmin: true },
+    meta: { access: 'super-admin' },
   },
 ]
 
+/** At build time nobody is signed in. */
+const anonymousViewer: ViewerSource = {
+  isSignedIn: () => Promise.resolve(false),
+  roleNames: () => Promise.resolve([]),
+}
+
+/** Reads the session through the lib layer, never Pinia (ADR-0002). */
+const sessionViewer: ViewerSource = {
+  async isSignedIn() {
+    const { data } = await authAPI.getCurrentUser()
+    return data.user !== null
+  },
+  roleNames: () => profileAPI.getCurrentRoleNames(),
+}
+
 export function setupRouterGuards(router: Router): void {
+  const viewer = import.meta.env.SSR ? anonymousViewer : sessionViewer
+
   router.beforeEach(async (to) => {
-    if (import.meta.env.SSR) {
-      if (publicPaths.has(to.path)) {
-        return true
-      }
-      if (guestAuthPathsRedirectWhenAuthenticated.has(to.path)) {
-        return true
-      }
-      return '/login'
-    }
-
-    if (publicPaths.has(to.path)) {
-      return true
-    }
-
-    if (guestAuthPathsRedirectWhenAuthenticated.has(to.path)) {
-      try {
-        const { data } = await authAPI.getCurrentUser()
-        if (data.user) {
-          return { path: '/dashboard', replace: true }
-        }
-      } catch {
-        // Stay on auth pages if the session cannot be read.
-      }
-      return true
-    }
-
-    try {
-      const { data } = await authAPI.getCurrentUser()
-      if (!data.user) {
-        return '/login'
-      }
-
-      if (to.meta.requiresSuperAdmin) {
-        const allowed = await profileAPI.hasRole('super_admin')
-        if (!allowed) {
-          return '/admin'
-        }
-      } else if (to.meta.requiresAdmin) {
-        const isAdmin = await profileAPI.hasRole('admin')
-        const isSuper = await profileAPI.hasRole('super_admin')
-        if (!isAdmin && !isSuper) {
-          return '/dashboard'
-        }
-      }
-
-      return true
-    } catch {
-      return '/login'
-    }
+    const decision = await decideAccess(to.meta.access, viewer)
+    if (decision.kind === 'allow') return true
+    return { path: decision.to, replace: decision.replace ?? false }
   })
 }

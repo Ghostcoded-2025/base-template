@@ -41,12 +41,9 @@ export const useSessionStore = defineStore('session', () => {
       return
     }
     rolesLoaded.value = false
-    const [adminRole, superRole] = await Promise.all([
-      profileAPI.hasRole('admin'),
-      profileAPI.hasRole('super_admin'),
-    ])
-    isAdmin.value = adminRole
-    isSuperAdmin.value = superRole
+    const roleNames = await profileAPI.getCurrentRoleNames()
+    isAdmin.value = roleNames.includes('admin')
+    isSuperAdmin.value = roleNames.includes('super_admin')
     rolesLoaded.value = true
   }
 

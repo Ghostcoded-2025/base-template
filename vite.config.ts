@@ -3,7 +3,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type PluginOption } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
-import { resolveIncludedSsgRoutes } from './src/lib/ssg-routes'
+import { isPrerendered } from './src/router/access'
 
 // https://vite.dev/config/
 export default defineConfig(async ({ command }) => {
@@ -32,8 +32,15 @@ export default defineConfig(async ({ command }) => {
     ssgOptions: {
       script: 'async',
       formatting: 'minify',
-      includedRoutes(paths: string[]) {
-        return resolveIncludedSsgRoutes(paths)
+      // SSG public paths are derived from each route's Access level (ADR-0007).
+      includedRoutes(
+        paths: string[],
+        routes: readonly Parameters<typeof isPrerendered>[0][],
+      ) {
+        const prerendered = new Set(
+          routes.filter((route) => isPrerendered(route)).map((route) => route.path),
+        )
+        return paths.filter((path) => prerendered.has(path))
       },
     },
   }
