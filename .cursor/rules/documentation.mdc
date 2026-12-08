@@ -1,27 +1,10 @@
 ---
-description: Read docs before work; index at documentation.md; same-change updates
+description: Read GLOSSARY.md for project terms; record hard-to-reverse decisions as ADRs in docs/adr/
 alwaysApply: true
 ---
 
 ## Documentation
 
-### Before work
-
-- **Read first**: Before **substantial work** or **exploring the codebase** (search, directory walks, broad file reads, Task/explore agents), open **`docs/documentation.md`** and read the **index row(s)** that match the task—or skim the full index when scope is unclear.
-- **Then** read the linked topic doc(s) before implementation, refactoring, or wide discovery.
-- **Narrow tasks** (single known file, one-line fix, question already answered by the user) may skip this when no index row applies.
-
-### Using `docs/`
-
-- **Substance** in **`docs/`**; **index and inventory**: **`docs/documentation.md`**. **Types vs migrations** workflow: opening of **`docs/database.md`**.
-- **Same change as code**: If behavior documented in any file listed in **`docs/documentation.md`** changes, **update that doc in the same change** (pick the file using the index row).
-
-### How to write `docs/`
-
-- **Why**: Durable context for **agents**; humans approve what is recorded. Document **decisions and hard constraints** an agent would not reliably infer from code or remember long-term—not tutorials, onboarding stories, or **mirrors of repo structure** (routes, inventories of files or folders, etc.); those stay in code. Capture what the code does **not** spell out.
-- **Form**: **Tight and skimmable**—bullets, tables, minimal prose. **One fact, one owner**; in another doc, **link** to the owner instead of repeating.
-- **Openings**: Describe **what the file contains**. Do **not** catalog everything the file omits; only call out a **clear exception** when a boundary would otherwise blur (e.g. where authorization trust vs architecture lives).
-- **`docs/documentation.md`**: **Meta only**—why docs exist, full file index, inventory rule, maintenance. **Do not** put product or stack substance there unless it is about the doc system itself (substantive workflows belong in topic docs).
-- **Cross-links**: **`docs/` → `docs/`** is fine. **Never** reference **`.cursor/rules/`** from inside `docs/` (rules point at docs; readers of docs are not assumed to use Cursor).
-- **New file**: Any new **`docs/*.md`** → add a row to the table in **`docs/documentation.md`** in the **same change** (and extend inventory rules if layout changes, e.g. subfolders).
-- **Rules vs docs**: Keep **`.cursor/rules/`** short—pointers and constraints that cannot live in `docs/`. **Do not** copy long passages from `docs/` into rules.
+- **Terms**: Use the names in **`GLOSSARY.md`** (root). Add a term there when you introduce a concept unique to this project, and update its definition when it changes.
+- **Decisions**: Record a hard-to-reverse, non-obvious decision as a numbered ADR in **`docs/adr/`** (`NNNN-slug.md`, 1–3 sentences, next number after the highest existing one). Do not record easy-to-reverse choices or what the code already shows.
+- **Same change**: If a change makes an existing ADR false, write a new ADR and delete the old one in the same change.

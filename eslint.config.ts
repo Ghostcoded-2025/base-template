@@ -45,7 +45,7 @@ export default defineConfigWithVueTs(
     },
   },
 
-  // Keep `paths` allowlist aligned with docs/architecture.md (Supabase client boundary).
+  // Supabase client boundary: see docs/adr/0004-supabase-client-only-in-lib.md.
   {
     name: 'app/restrict-supabase-client-import',
     files: ['src/**/*.{ts,vue}'],
@@ -63,7 +63,7 @@ export default defineConfigWithVueTs(
             {
               name: '@/lib/supabase',
               message:
-                'Import the Supabase client only from integration modules in src/lib/ (see docs/architecture.md).',
+                'Import the Supabase client only from integration modules in src/lib/ (see docs/adr/0004-supabase-client-only-in-lib.md).',
             },
           ],
         },

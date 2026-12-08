@@ -39,4 +39,4 @@ Inserts that reference another table run FK checks as the **caller**. If the cal
 - [ ] Edge Functions that `select` from the table can use `service_role`
 - [ ] Regenerate types: `npm run db:types` or `npm run db:types:local`
 
-Details and project-specific RLS: **`docs/database.md`**.
+Rationale: **`docs/adr/0008-explicit-data-api-grants.md`**. Role model: **`GLOSSARY.md`**.

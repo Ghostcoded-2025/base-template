@@ -6,7 +6,7 @@ alwaysApply: false
 
 # SEO and vite-ssg
 
-Full maintenance guide: **`docs/seo.md`**. Read it before adding routes, views, or marketing pages.
+Pre-rendering rules: **`docs/adr/0007-static-prerender-public-routes-only.md`**.
 
 ## New public page
 
@@ -15,10 +15,9 @@ Full maintenance guide: **`docs/seo.md`**. Read it before adding routes, views, 
 - [ ] Path in **`publicPaths`** (`src/router/index.ts`) if reachable when signed in
 - [ ] Rebuild; verify `dist/<path>.html` meta and body
 
-## New dynamic route (`:slug`, `:id`, …)
+## Dynamic routes (`:slug`, `:id`, …)
 
-- [ ] Implement fetch in **`fetchDynamicRoutePaths`** (`src/lib/ssg-routes.ts`); build must reach the data source
-- [ ] `useSeoMeta` with **`computed()`** from page data
+- Not pre-rendered. Adding one requires a real data source and an ADR update to 0007 first.
 
 ## Auth-only pages
 

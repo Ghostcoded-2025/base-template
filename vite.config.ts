@@ -2,7 +2,6 @@ import { fileURLToPath, URL } from 'node:url'
 
 import { defineConfig, type PluginOption } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import type { RouteRecordRaw } from 'vue-router'
 
 import { resolveIncludedSsgRoutes } from './src/lib/ssg-routes'
 
@@ -33,8 +32,8 @@ export default defineConfig(async ({ command }) => {
     ssgOptions: {
       script: 'async',
       formatting: 'minify',
-      includedRoutes(paths: string[], routes: readonly RouteRecordRaw[]) {
-        return resolveIncludedSsgRoutes(paths, routes)
+      includedRoutes(paths: string[]) {
+        return resolveIncludedSsgRoutes(paths)
       },
     },
   }
