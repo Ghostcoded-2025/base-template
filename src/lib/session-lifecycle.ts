@@ -60,8 +60,9 @@ export function startSessionLifecycle(deps: {
   let unsubscribe: (() => void) | null = null
 
   // The Route guard already ran on the first navigation, so the first load
-  // only fills the stores. A failed load still marks ready and subscribes, so
-  // the app leaves the loading screen and the next auth event can recover.
+  // only fills the stores. A failed load still marks the auth check done and
+  // subscribes, so the app leaves the loading screen and the next auth event
+  // can recover.
   void (async () => {
     try {
       const user = await auth.getCurrentUser()
@@ -75,7 +76,7 @@ export function startSessionLifecycle(deps: {
     } catch (error) {
       console.error('Session lifecycle: first load failed', error)
     }
-    session.markReady()
+    session.markAuthChecked()
     if (isStopped()) return
     unsubscribe = auth.onAuthStateChange((event, eventUser) => {
       onAuthEvent(event, eventUser).catch((error: unknown) => {
@@ -116,26 +117,8 @@ export function startSessionLifecycle(deps: {
 
 /** The production AuthEventSource, backed by `authAPI`. */
 export const authEventSource: AuthEventSource = {
-  async getCurrentUser() {
-    const { data, error } = await authAPI.getCurrentUser()
-    return error ? null : data.user
-  },
-
-  onAuthStateChange(cb) {
-    const {
-      data: { subscription },
-    } = authAPI.onAuthStateChange((event, session) => {
-      // Supabase holds a lock while running this callback; calling back into
-      // `supabase.auth` from inside it can deadlock, so hand off first.
-      setTimeout(() => {
-        cb(event, session?.user ?? null)
-      }, 0)
-    })
-    return () => {
-      subscription.unsubscribe()
-    }
-  },
-
+  getCurrentUser: () => authAPI.getSignedInUser(),
+  onAuthStateChange: (cb) => authAPI.onAuthStateChange(cb),
   async signOut() {
     const { error } = await authAPI.signOut()
     if (error) throw error

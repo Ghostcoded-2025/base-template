@@ -1,4 +1,4 @@
-import type { AuthChangeEvent, Session } from '@supabase/supabase-js'
+import type { AuthChangeEvent, User } from '@supabase/supabase-js'
 
 import { supabase } from '@/lib/supabase'
 
@@ -33,9 +33,27 @@ export const authAPI = {
     return supabase.auth.getUser()
   },
 
+  /** The user as checked with the server; `null` when signed out or on error. */
+  async getSignedInUser(): Promise<User | null> {
+    const { data, error } = await supabase.auth.getUser()
+    return error ? null : data.user
+  },
+
+  /** Calls `callback` with each auth event and its user; returns an unsubscribe function. */
   onAuthStateChange(
-    callback: (event: AuthChangeEvent, session: Session | null) => void
-  ) {
-    return supabase.auth.onAuthStateChange(callback)
+    callback: (event: AuthChangeEvent, user: User | null) => void
+  ): () => void {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      // Supabase holds a lock while running this callback; calling back into
+      // `supabase.auth` from inside it can deadlock, so hand off first.
+      setTimeout(() => {
+        callback(event, session?.user ?? null)
+      }, 0)
+    })
+    return () => {
+      subscription.unsubscribe()
+    }
   },
 }

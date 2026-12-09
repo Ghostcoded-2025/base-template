@@ -14,7 +14,7 @@ export const useSessionStore = defineStore('session', () => {
   const isSuperAdmin = ref(false)
   const rolesLoaded = ref(false)
   /** Set by the Session lifecycle once the first auth check has finished. */
-  const ready = ref(false)
+  const authChecked = ref(false)
 
   const canAccessAdmin = computed(
     () => isAdmin.value || isSuperAdmin.value
@@ -50,8 +50,8 @@ export const useSessionStore = defineStore('session', () => {
     rolesLoaded.value = true
   }
 
-  function markReady() {
-    ready.value = true
+  function markAuthChecked() {
+    authChecked.value = true
   }
 
   function clear() {
@@ -69,8 +69,8 @@ export const useSessionStore = defineStore('session', () => {
     isSuperAdmin,
     rolesLoaded,
     canAccessAdmin,
-    ready,
-    markReady,
+    authChecked,
+    markAuthChecked,
     setFromAuthUser,
     loadRoles,
     clear,

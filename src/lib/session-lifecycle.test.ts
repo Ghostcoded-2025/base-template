@@ -109,11 +109,11 @@ beforeEach(() => {
 })
 
 describe('startSessionLifecycle', () => {
-  it('signed-out start: clears the stores, marks ready, reads nothing', async () => {
+  it('signed-out start: clears the stores, marks the auth check done, reads nothing', async () => {
     await startOn('/', null)
 
     const session = useSessionStore()
-    expect(session.ready).toBe(true)
+    expect(session.authChecked).toBe(true)
     expect(session.isAuthenticated).toBe(false)
     expect(useAccountStore().profile).toBeNull()
     expect(profileAPI.getCurrentRoleNames).not.toHaveBeenCalled()
@@ -125,7 +125,7 @@ describe('startSessionLifecycle', () => {
     await startOn('/login', alice)
 
     const session = useSessionStore()
-    expect(session.ready).toBe(true)
+    expect(session.authChecked).toBe(true)
     expect(session.authUser).toEqual({ id: 'u1', email: 'alice@example.com' })
     expect(session.canAccessAdmin).toBe(true)
     expect(useAccountStore().profile).toEqual(aliceProfile)
@@ -176,12 +176,12 @@ describe('startSessionLifecycle', () => {
     expect(router.currentRoute.value.fullPath).toBe('/dashboard?tab=billing#plan')
   })
 
-  it('first load fails: still marks ready and subscribes', async () => {
+  it('first load fails: still marks the auth check done and subscribes', async () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(vi.fn())
     profileAPI.getCurrentRoleNames.mockRejectedValueOnce(new Error('offline'))
     await startOn('/dashboard', alice)
 
-    expect(useSessionStore().ready).toBe(true)
+    expect(useSessionStore().authChecked).toBe(true)
     expect(logged).toHaveBeenCalled()
 
     serverRoles = ['admin']

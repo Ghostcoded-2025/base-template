@@ -1,6 +1,6 @@
 # Two setup stores, filled only by the Session lifecycle
 
-`useSessionStore` holds the auth snapshot and admin flags, and `useAccountStore` holds the **Profile** row. Both are Pinia setup stores (`defineStore('id', () => …)`) that read data only through `authAPI` and `profileAPI`, and only the **Session lifecycle** (`src/lib/session-lifecycle.ts`) decides when to fill or clear them: it reloads the Profile and roles together on every user-bearing auth event, then re-runs the **Route guard**, so revoked roles take effect within one token refresh.
+`useSessionStore` holds the auth snapshot and admin flags, and `useAccountStore` holds the **Profile** row. Both are Pinia setup stores (`defineStore('id', () => …)`) that read data only through `authAPI` and `profileAPI`, and only the **Session lifecycle** (`src/lib/session-lifecycle.ts`) decides when to fill or clear them. The one exception is `useAccountStore().updateFullName`, which reloads the Profile right after its own write. The lifecycle reloads the Profile and roles together on every user-bearing auth event, then re-runs the **Route guard**, so revoked roles take effect within one token refresh.
 
 ## Considered Options
 

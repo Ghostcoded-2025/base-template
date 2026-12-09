@@ -16,11 +16,11 @@ import { useSessionStore } from '@/stores/session'
 const route = useRoute()
 const router = useRouter()
 const sessionStore = useSessionStore()
-const { isAuthenticated, rolesLoaded, canAccessAdmin, ready } =
+const { isAuthenticated, rolesLoaded, canAccessAdmin, authChecked } =
   storeToRefs(sessionStore)
 
 // The lifecycle never starts under SSR, so pre-rendered HTML shows the page.
-const isLoading = computed(() => !import.meta.env.SSR && !ready.value)
+const isLoading = computed(() => !import.meta.env.SSR && !authChecked.value)
 
 const isLoginPage = computed(() => route.path === '/login')
 const isRegisterPage = computed(() => route.path === '/register')

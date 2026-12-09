@@ -79,10 +79,7 @@ const anonymousViewer: ViewerSource = {
 
 /** Reads the session through the lib layer, never Pinia (ADR-0002). */
 const sessionViewer: ViewerSource = {
-  async isSignedIn() {
-    const { data } = await authAPI.getCurrentUser()
-    return data.user !== null
-  },
+  isSignedIn: async () => (await authAPI.getSignedInUser()) !== null,
   roleNames: () => profileAPI.getCurrentRoleNames(),
 }
 
@@ -90,7 +87,6 @@ export function setupRouterGuards(
   router: Router,
   viewer: ViewerSource = import.meta.env.SSR ? anonymousViewer : sessionViewer,
 ): void {
-
   router.beforeEach(async (to) => {
     const decision = await decideAccess(to.meta.access, viewer)
     if (decision.kind === 'allow') return true
