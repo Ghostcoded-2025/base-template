@@ -40,8 +40,11 @@ class FakeAuth implements AuthEventSource {
     }
   }
 
+  /** Like Supabase via the adapter, SIGNED_OUT arrives after signOut resolves. */
   signOut() {
-    this.emit('SIGNED_OUT', null)
+    setTimeout(() => {
+      this.emit('SIGNED_OUT', null)
+    })
     return Promise.resolve()
   }
 
@@ -117,7 +120,7 @@ describe('startSessionLifecycle', () => {
     expect(profileAPI.getCurrentProfile).not.toHaveBeenCalled()
   })
 
-  it('signed-in start on /login: fills the stores and ends on /dashboard', async () => {
+  it('signed-in reload on /login: guard sends to /dashboard, stores filled', async () => {
     serverRoles = ['admin']
     await startOn('/login', alice)
 

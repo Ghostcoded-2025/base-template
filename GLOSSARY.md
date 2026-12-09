@@ -39,7 +39,7 @@ The Pinia store (`useAccountStore`) holding the current **Profile** row.
 _Avoid_: Profile store
 
 **Session lifecycle**:
-The one place that reacts to sign-in, sign-out, and session refresh by filling or clearing the **Session store** and **Account store**.
+The one place that reacts to sign-in, sign-out, and session refresh by filling or clearing the **Session store** and **Account store**, then re-running the **Route guard** (`src/lib/session-lifecycle.ts`).
 _Avoid_: Auth sync, auth listener
 
 **Route guard**:

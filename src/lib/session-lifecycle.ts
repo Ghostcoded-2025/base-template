@@ -33,12 +33,12 @@ export function startSessionLifecycle(deps: {
   const session = useSessionStore()
   const account = useAccountStore()
 
-  function clear() {
+  function clearStores() {
     session.clear()
     account.clear()
   }
 
-  async function reload() {
+  async function reloadProfileAndRoles() {
     await Promise.all([account.refreshProfile(), session.loadRoles()])
   }
 
@@ -47,7 +47,7 @@ export function startSessionLifecycle(deps: {
    * the Route guard decides again (a no-op when nothing changed).
    */
   async function reloadAndRerunGuard() {
-    await reload()
+    await reloadProfileAndRoles()
     if (isStopped()) return
     const current = router.currentRoute.value
     await router.replace({ path: current.fullPath, force: true })
@@ -65,9 +65,9 @@ export function startSessionLifecycle(deps: {
     if (isStopped()) return
     if (user) {
       session.setFromAuthUser(user)
-      await reload()
+      await reloadProfileAndRoles()
     } else {
-      clear()
+      clearStores()
     }
     session.markReady()
     if (isStopped()) return
@@ -79,16 +79,14 @@ export function startSessionLifecycle(deps: {
   async function onAuthEvent(event: AuthChangeEvent, user: User | null) {
     if (isStopped()) return
     if (!user) {
-      clear()
+      clearStores()
       return
     }
     switch (event) {
       case 'SIGNED_IN':
-        session.setFromAuthUser(user)
-        await reloadAndRerunGuard()
-        return
       case 'TOKEN_REFRESHED':
       case 'USER_UPDATED':
+        session.setFromAuthUser(user)
         await reloadAndRerunGuard()
         return
       default:

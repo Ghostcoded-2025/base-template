@@ -43,7 +43,7 @@ export const useSessionStore = defineStore('session', () => {
       rolesLoaded.value = true
       return
     }
-    rolesLoaded.value = false
+    // Keep `rolesLoaded` as is while refetching, so the nav doesn't flicker.
     const roleNames = await profileAPI.getCurrentRoleNames()
     isAdmin.value = roleNames.includes(ADMIN_ROLE)
     isSuperAdmin.value = roleNames.includes(SUPER_ADMIN_ROLE)
