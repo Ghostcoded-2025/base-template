@@ -1,24 +1,26 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 
 import ClientOnly from '@/components/ClientOnly.vue'
-import { authAPI } from '@/lib/auth'
-import { replaceWithDashboardIfOnGuestAuthPath } from '@/router'
 import { isOpenWhenSignedOut } from '@/router/access'
 import { useShowInstallNavLink } from '@/lib/pwa'
-import { useAccountStore } from '@/stores/account'
+import {
+  authEventSource,
+  type SessionLifecycle,
+  startSessionLifecycle,
+} from '@/lib/session-lifecycle'
 import { useSessionStore } from '@/stores/session'
 
 const route = useRoute()
 const router = useRouter()
 const sessionStore = useSessionStore()
-const accountStore = useAccountStore()
-const { isAuthenticated, rolesLoaded, canAccessAdmin } =
+const { isAuthenticated, rolesLoaded, canAccessAdmin, authChecked } =
   storeToRefs(sessionStore)
 
-const isLoading = ref(!import.meta.env.SSR)
+// The lifecycle never starts under SSR, so pre-rendered HTML shows the page.
+const isLoading = computed(() => !import.meta.env.SSR && !authChecked.value)
 
 const isLoginPage = computed(() => route.path === '/login')
 const isRegisterPage = computed(() => route.path === '/register')
@@ -32,73 +34,19 @@ const showAdminNav = computed(
 
 const showInstallNavLink = useShowInstallNavLink()
 
-async function bootstrapAuthenticated() {
-  await Promise.all([
-    accountStore.refreshProfile(),
-    sessionStore.loadRoles(),
-  ])
-}
+let lifecycle: SessionLifecycle | null = null
 
-function clearAuthenticatedState() {
-  sessionStore.clear()
-  accountStore.clear()
-}
+onMounted(() => {
+  lifecycle = startSessionLifecycle({ auth: authEventSource, router })
+})
 
-async function applyAuthFromUser() {
-  const { data, error } = await authAPI.getCurrentUser()
-  const user = data.user
-  sessionStore.setFromAuthUser(user && !error ? user : null)
-
-  if (sessionStore.isAuthenticated) {
-    await bootstrapAuthenticated()
-    replaceWithDashboardIfOnGuestAuthPath(router)
-  } else {
-    clearAuthenticatedState()
-  }
-}
-
-onMounted(async () => {
-  if (import.meta.env.SSR) {
-    return
-  }
-
-  await applyAuthFromUser()
-  isLoading.value = false
-
-  const {
-    data: { subscription },
-  } = authAPI.onAuthStateChange((event, session) => {
-    sessionStore.setFromAuthUser(session?.user ?? null)
-
-    if (!session?.user) {
-      clearAuthenticatedState()
-      return
-    }
-
-    if (event === 'TOKEN_REFRESHED') {
-      void accountStore.refreshProfile()
-      return
-    }
-
-    if (event === 'INITIAL_SESSION') {
-      return
-    }
-
-    void bootstrapAuthenticated().then(() => {
-      replaceWithDashboardIfOnGuestAuthPath(router)
-    })
-  })
-  onUnmounted(() => {
-    subscription.unsubscribe()
-  })
+onUnmounted(() => {
+  lifecycle?.stop()
 })
 
 const handleSignOut = async () => {
   try {
-    const { error } = await authAPI.signOut()
-    if (error) throw error
-    clearAuthenticatedState()
-    void router.push('/')
+    await lifecycle?.signOut()
   } catch (e) {
     console.error('Error signing out:', e)
   }

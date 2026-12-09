@@ -6,7 +6,6 @@ import AdminManagePermissionsModal from '@/components/AdminManagePermissionsModa
 import { adminAPI, type AdminUserRow } from '@/lib/admin'
 import { authAPI } from '@/lib/auth'
 import { SEO_DEFAULTS, SEO_SITE_NAME } from '@/lib/seo'
-import { useSessionStore } from '@/stores/session'
 
 useSeoMeta({
   title: `Admin management · ${SEO_SITE_NAME}`,
@@ -27,8 +26,6 @@ const modalOpen = ref(false)
 const activeUser = ref<AdminUserRow | null>(null)
 const saveError = ref('')
 const isSaving = ref(false)
-
-const sessionStore = useSessionStore()
 
 async function load() {
   isLoading.value = true
@@ -68,10 +65,6 @@ async function onSave(email: string, roles: string[]) {
   isSaving.value = true
   try {
     await adminAPI.setUserRoles(email, roles)
-    const selfEmail = currentUserEmail.value?.toLowerCase() ?? ''
-    if (selfEmail.length > 0 && email.toLowerCase() === selfEmail) {
-      await sessionStore.loadRoles()
-    }
     closeModal()
     await load()
   } catch (e) {

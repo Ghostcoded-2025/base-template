@@ -13,6 +13,8 @@ export const useSessionStore = defineStore('session', () => {
   const isAdmin = ref(false)
   const isSuperAdmin = ref(false)
   const rolesLoaded = ref(false)
+  /** Set by the Session lifecycle once the first auth check has finished. */
+  const authChecked = ref(false)
 
   const canAccessAdmin = computed(
     () => isAdmin.value || isSuperAdmin.value
@@ -41,11 +43,15 @@ export const useSessionStore = defineStore('session', () => {
       rolesLoaded.value = true
       return
     }
-    rolesLoaded.value = false
+    // Keep `rolesLoaded` as is while refetching, so the nav doesn't flicker.
     const roleNames = await profileAPI.getCurrentRoleNames()
     isAdmin.value = roleNames.includes(ADMIN_ROLE)
     isSuperAdmin.value = roleNames.includes(SUPER_ADMIN_ROLE)
     rolesLoaded.value = true
+  }
+
+  function markAuthChecked() {
+    authChecked.value = true
   }
 
   function clear() {
@@ -63,6 +69,8 @@ export const useSessionStore = defineStore('session', () => {
     isSuperAdmin,
     rolesLoaded,
     canAccessAdmin,
+    authChecked,
+    markAuthChecked,
     setFromAuthUser,
     loadRoles,
     clear,
