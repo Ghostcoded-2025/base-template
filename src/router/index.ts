@@ -13,12 +13,6 @@ import { authAPI } from '@/lib/auth'
 /** A route record that must declare its Access level in `meta.access`. */
 type AppRouteRecord = RouteRecordRaw & { meta: RouteMeta }
 
-export function replaceWithDashboardIfOnGuestAuthPath(r: Router): void {
-  if (r.currentRoute.value.meta.access === 'guest') {
-    void r.replace({ path: '/dashboard' })
-  }
-}
-
 export const routes: AppRouteRecord[] = [
   {
     path: '/',
@@ -92,8 +86,10 @@ const sessionViewer: ViewerSource = {
   roleNames: () => profileAPI.getCurrentRoleNames(),
 }
 
-export function setupRouterGuards(router: Router): void {
-  const viewer = import.meta.env.SSR ? anonymousViewer : sessionViewer
+export function setupRouterGuards(
+  router: Router,
+  viewer: ViewerSource = import.meta.env.SSR ? anonymousViewer : sessionViewer,
+): void {
 
   router.beforeEach(async (to) => {
     const decision = await decideAccess(to.meta.access, viewer)

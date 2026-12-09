@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useSeoMeta } from '@unhead/vue'
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { authAPI } from '@/lib/auth'
 import { SEO_DEFAULTS, SEO_SITE_NAME } from '@/lib/seo'
 
@@ -13,8 +12,6 @@ useSeoMeta({
   ogImage: SEO_DEFAULTS.ogImage,
   twitterCard: SEO_DEFAULTS.twitterCard,
 })
-
-const router = useRouter()
 
 const email = ref('')
 const password = ref('')
@@ -31,7 +28,7 @@ const handleLogin = async () => {
       error.value = authError.message
       return
     }
-    void router.push('/dashboard')
+    // The Session lifecycle moves the user on once SIGNED_IN arrives.
   } catch {
     error.value = 'Something went wrong.'
   } finally {
