@@ -167,6 +167,47 @@ describe('startSessionLifecycle', () => {
     expect(router.currentRoute.value.fullPath).toBe('/admin')
   })
 
+  it('TOKEN_REFRESHED with nothing changed: query and hash kept', async () => {
+    await startOn('/dashboard?tab=billing#plan', alice)
+
+    auth.emit('TOKEN_REFRESHED', alice)
+    await settle()
+
+    expect(router.currentRoute.value.fullPath).toBe('/dashboard?tab=billing#plan')
+  })
+
+  it('first load fails: still marks ready and subscribes', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(vi.fn())
+    profileAPI.getCurrentRoleNames.mockRejectedValueOnce(new Error('offline'))
+    await startOn('/dashboard', alice)
+
+    expect(useSessionStore().ready).toBe(true)
+    expect(logged).toHaveBeenCalled()
+
+    serverRoles = ['admin']
+    auth.emit('TOKEN_REFRESHED', alice)
+    await settle()
+
+    expect(useSessionStore().canAccessAdmin).toBe(true)
+    logged.mockRestore()
+  })
+
+  it('reload after an event fails: logged, not left unhandled', async () => {
+    await startOn('/dashboard', alice)
+    const logged = vi.spyOn(console, 'error').mockImplementation(vi.fn())
+    profileAPI.getCurrentRoleNames.mockRejectedValueOnce(new Error('offline'))
+    const unhandled = vi.fn()
+    process.on('unhandledRejection', unhandled)
+
+    auth.emit('TOKEN_REFRESHED', alice)
+    await settle()
+
+    process.off('unhandledRejection', unhandled)
+    expect(unhandled).not.toHaveBeenCalled()
+    expect(logged).toHaveBeenCalled()
+    logged.mockRestore()
+  })
+
   it('USER_UPDATED reloads the Profile', async () => {
     await startOn('/dashboard', alice)
     const renamed = { ...aliceProfile, full_name: 'Alice B' }

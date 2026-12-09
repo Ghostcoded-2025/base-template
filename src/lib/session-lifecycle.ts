@@ -49,8 +49,9 @@ export function startSessionLifecycle(deps: {
   async function reloadAndRerunGuard() {
     await reloadProfileAndRoles()
     if (isStopped()) return
-    const current = router.currentRoute.value
-    await router.replace({ path: current.fullPath, force: true })
+    const { path, query, hash } = router.currentRoute.value
+    // Not `path: fullPath`: vue-router drops a query or hash given inside `path`.
+    await router.replace({ path, query, hash, force: true })
   }
 
   let stopped = false
@@ -59,20 +60,27 @@ export function startSessionLifecycle(deps: {
   let unsubscribe: (() => void) | null = null
 
   // The Route guard already ran on the first navigation, so the first load
-  // only fills the stores.
+  // only fills the stores. A failed load still marks ready and subscribes, so
+  // the app leaves the loading screen and the next auth event can recover.
   void (async () => {
-    const user = await auth.getCurrentUser()
-    if (isStopped()) return
-    if (user) {
-      session.setFromAuthUser(user)
-      await reloadProfileAndRoles()
-    } else {
-      clearStores()
+    try {
+      const user = await auth.getCurrentUser()
+      if (isStopped()) return
+      if (user) {
+        session.setFromAuthUser(user)
+        await reloadProfileAndRoles()
+      } else {
+        clearStores()
+      }
+    } catch (error) {
+      console.error('Session lifecycle: first load failed', error)
     }
     session.markReady()
     if (isStopped()) return
     unsubscribe = auth.onAuthStateChange((event, eventUser) => {
-      void onAuthEvent(event, eventUser)
+      onAuthEvent(event, eventUser).catch((error: unknown) => {
+        console.error(`Session lifecycle: handling ${event} failed`, error)
+      })
     })
   })()
 
