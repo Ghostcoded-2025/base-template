@@ -1,5 +1,7 @@
 # Agent instructions
 
+Factory skills come from `Sublevel-Systems/software-factory` plugin `0.0.0`, pinned to `v0.0.0`.
+
 ## Agent skills
 
 ### Issue tracker
