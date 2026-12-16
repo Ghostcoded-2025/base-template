@@ -2,6 +2,11 @@
   "plugins": {
     "supabase": {
       "enabled": true
+    },
+    "software-factory": {
+      "enabled": true,
+      "gitUrl": "https://github.com/Sublevel-Systems/software-factory",
+      "gitRef": "7044e4e2ed2c6d679bd00d893f2875a3d442d4e1"
     }
   }
 }

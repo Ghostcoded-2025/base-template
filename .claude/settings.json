@@ -1,0 +1,14 @@
+{
+  "extraKnownMarketplaces": {
+    "sublevel-systems": {
+      "source": {
+        "source": "github",
+        "repo": "Sublevel-Systems/software-factory",
+        "ref": "7044e4e2ed2c6d679bd00d893f2875a3d442d4e1"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "software-factory@sublevel-systems": true
+  }
+}
